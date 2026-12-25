@@ -1,8 +1,12 @@
 import cors from "cors";
 import "dotenv/config";
 import express, { Request, Response } from "express";
+import connectToDatabase from "./config/database.js";
 
 const app = express();
+
+//Connect to MongoDB
+await connectToDatabase();
 
 // Middlewares
 app.use(cors());
