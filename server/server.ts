@@ -1,7 +1,10 @@
 import cors from "cors";
 import "dotenv/config";
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
+
 import connectToDatabase from "./config/database.js";
+
+import authRouter from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -17,6 +20,17 @@ const port = process.env.PORT || 5001;
 app.get("/", (req: Request, res: Response) => {
   res.send("Server is Live!");
 });
+
+app.use("/api/auth", authRouter);
+
+//Global Error Handler
+app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error("Unhandle error: ", error);
+  res.status(500).json({
+    message: error.message || "Internal server error",
+    stack: process.env.NODE_ENV === "production" ? undefined : error.stack
+  })
+})
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
