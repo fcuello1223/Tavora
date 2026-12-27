@@ -49,4 +49,4 @@ UserSchema.set("toJSON", {
   },
 });
 
-export const User = model<UserInterface>("Abudalia", UserSchema);
+export const User = model<UserInterface>("User", UserSchema);
