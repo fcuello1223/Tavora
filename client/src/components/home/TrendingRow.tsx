@@ -5,10 +5,10 @@ import RestaurantCard from "../RestaurantCard.tsx";
 
 interface TrendingRowProps {
   trending: any[];
-  isLoading: boolean;
+  loading: boolean;
 }
 
-export default function TrendingRow({ trending, isLoading }: TrendingRowProps) {
+export default function TrendingRow({ trending, loading }: TrendingRowProps) {
   return (
     <section className="py-24 bg-surface-container-low/50">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
@@ -33,7 +33,7 @@ export default function TrendingRow({ trending, isLoading }: TrendingRowProps) {
           </Link>
         </div>
 
-        {isLoading ? (
+        {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-2 border-outline-variant/30 border-t-secondary rounded-full animate-spin"></div>
           </div>

@@ -53,6 +53,7 @@ export default function BookingSuccess({
             <Calendar size={14} className="text-black/55" />
             <span>
               {new Date(date).toLocaleDateString("en-US", {
+                timeZone: "UTC",
                 weekday: "long",
                 year: "numeric",
                 month: "long",

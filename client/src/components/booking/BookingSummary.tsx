@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Calendar, Users, Clock, MapPin } from "lucide-react";
 
 interface BookingSummaryProps {
@@ -55,6 +54,7 @@ export default function BookingSummary({
           </span>
           <span>
             {new Date(date).toLocaleDateString("en-US", {
+              timeZone: "UTC",
               month: "short",
               day: "numeric",
               year: "numeric",

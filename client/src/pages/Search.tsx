@@ -6,7 +6,7 @@ import {
   SearchXIcon,
   SearchIcon,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type SubmitEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import AuthModal from "../components/AuthModal.tsx";
@@ -14,7 +14,8 @@ import Footer from "../components/Footer.tsx";
 import Navbar from "../components/Navbar.tsx";
 import RestaurantCard from "../components/RestaurantCard.tsx";
 
-import { dummyRestaurant } from "../assets/assets.ts";
+import api from "../lib/api.ts";
+import toast from "react-hot-toast";
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,15 +46,26 @@ export default function Search() {
 
   useEffect(() => {
     const fetchRestaurants = async () => {
-      setRestaurants(dummyRestaurant);
-      setLoading(false);
+      try {
+        setLoading(true);
+
+        //Construct query string directly from search params
+        const response = await api.get(
+          `/restaurants?${searchParams.toString()}`,
+        );
+        setRestaurants(response.data);
+      } catch (error: any) {
+        toast.error(error?.response?.data?.message || error?.message);
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchRestaurants();
   }, [searchParams]);
 
-  const handleTextSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleTextSubmit = (event: SubmitEvent) => {
+    event.preventDefault();
     const nextParams = new URLSearchParams(searchParams);
     if (tempSearch) nextParams.set("search", tempSearch);
     else nextParams.delete("search");
@@ -110,7 +122,7 @@ export default function Search() {
     setTempLocation("");
   };
 
-  const priceOptions = ["$", "$$", "$$$", "$$$$"];
+  const priceOptions = ["$", "$$", "$$$", "$$$$", "$$$$$"];
   const cuisineOptions = [
     "Italian",
     "French",

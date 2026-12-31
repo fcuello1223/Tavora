@@ -115,7 +115,7 @@ export const getRestaurantBySlug = async (
           ) {
             isAuthorized = true;
           }
-        } catch (error) {
+        } catch (error: any) {
           //Ignore token verify header
         }
       }
@@ -126,9 +126,8 @@ export const getRestaurantBySlug = async (
           .json({ message: "Restaurant not found or pending approval" });
         return;
       }
-
-      res.json(restaurant);
     }
+    res.json(restaurant);
   } catch (error: any) {
     console.error(error);
     res.status(400).json({ message: error.message });
@@ -170,15 +169,15 @@ export const getRestaurantAvailability = async (
       const bookedSeats = bookings
         .filter((booking) => booking.time === slot)
         .reduce((sum, booking) => sum + booking.guests, 0);
-      
+
       const totalSeats = restaurant.totalSeats || 20;
       const availableSeats = Math.max(0, totalSeats - bookedSeats);
 
       return {
         time: slot,
         availableSeats: availableSeats,
-        isAvailable: availableSeats > 0
-      }
+        isAvailable: availableSeats > 0,
+      };
     });
 
     res.json(availability);

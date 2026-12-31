@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Calendar, Users } from "lucide-react";
 
 interface BookingWidgetProps {
@@ -28,7 +27,47 @@ export default function BookingWidget({
   isAuthenticated,
   handleReserveClick,
 }: BookingWidgetProps) {
-  if (!restaurant) return null;
+  if (!restaurant) {
+    return null;
+  }
+
+  // Get current local date and time
+  const now = new Date();
+  const localToday = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  // Check whether selected date is today
+  const isToday = selectedDate === localToday;
+
+  // Use API availability or restaurant default slots
+  const allSlots =
+    slotsAvailability.length > 0
+      ? slotsAvailability
+      : (restaurant.availableSlots || []).map((s: string) => ({
+          time: s,
+          availableSeats: 20,
+          isAvailable: true,
+        }));
+
+  // Filter out past reservation times for today
+  const filteredSlots = allSlots.filter((slotInfo: any) => {
+    if (!isToday) {
+      return true;
+    }
+
+    const [slotHour, slotMinute] = slotInfo.time.split(":").map(Number);
+
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+
+    return (
+      slotHour > currentHour ||
+      (slotHour === currentHour && slotMinute > currentMinute)
+    );
+  });
 
   return (
     <div className="bg-white border border-outline-variant/20 p-6 rounded-md shadow-sm text-left">
@@ -42,8 +81,10 @@ export default function BookingWidget({
           <label className="block text-[10px] font-medium text-black/55 tracking-wider uppercase">
             PARTY SIZE
           </label>
+
           <div className="relative">
             <Users className="absolute left-3 top-3 text-black/55" size={16} />
+
             <select
               value={selectedGuests}
               onChange={(event) => setSelectedGuests(event.target.value)}
@@ -63,16 +104,18 @@ export default function BookingWidget({
           <label className="block text-[10px] font-medium text-black/55 tracking-wider uppercase">
             DATE
           </label>
+
           <div className="relative">
             <Calendar
               className="absolute left-3 top-3 text-black/55"
               size={16}
             />
+
             <input
               type="date"
               value={selectedDate}
               onChange={(event) => setSelectedDate(event.target.value)}
-              min={new Date().toISOString().split("T")[0]}
+              min={localToday}
               className="w-full bg-surface-container-low/30 pl-9 pr-3 py-2.5 text-xs border border-outline-variant/40 focus:border-secondary focus:outline-none rounded-md cursor-pointer"
             />
           </div>
@@ -83,42 +126,21 @@ export default function BookingWidget({
           <span className="block text-[10px] font-medium text-black/55 tracking-wider uppercase">
             AVAILABLE TIMES
           </span>
+
           <div className="grid grid-cols-3 gap-2">
             {loadingSlots ? (
               <div className="col-span-3 py-4 text-center flex justify-center">
                 <div className="w-5 h-5 border-2 border-outline-variant/30 border-t-secondary rounded-full animate-spin"></div>
               </div>
-            ) : (
-              (() => {
-                const todayStr = new Date().toISOString().split("T")[0];
-                const isToday = selectedDate === todayStr;
-                const allSlots =
-                  slotsAvailability.length > 0
-                    ? slotsAvailability
-                    : (restaurant.availableSlots || []).map((s: string) => ({
-                        time: s,
-                        availableSeats: 20,
-                        isAvailable: true,
-                      }));
-                return allSlots.filter((slotInfo: any) => {
-                  if (!isToday) return true;
-                  const [slotHour, slotMinute] = slotInfo.time
-                    .split(":")
-                    .map(Number);
-                  const now = new Date();
-                  const currentHour = now.getHours();
-                  const currentMinute = now.getMinutes();
-                  return (
-                    slotHour > currentHour ||
-                    (slotHour === currentHour && slotMinute > currentMinute)
-                  );
-                });
-              })().map((slotInfo: any) => {
+            ) : filteredSlots.length > 0 ? (
+              filteredSlots.map((slotInfo: any) => {
                 const slot = slotInfo.time;
                 const isSelected = selectedSlot === slot;
+
                 const isFull =
                   !slotInfo.isAvailable ||
                   slotInfo.availableSeats < Number(selectedGuests);
+
                 return (
                   <button
                     key={slot}
@@ -134,6 +156,7 @@ export default function BookingWidget({
                     }`}
                   >
                     {slot}
+
                     {isFull && (
                       <span className="block text-[8px] text-error uppercase mt-0.5">
                         Full
@@ -142,6 +165,10 @@ export default function BookingWidget({
                   </button>
                 );
               })
+            ) : (
+              <p className="col-span-3 text-center text-xs text-black/50 py-4">
+                No reservation times available.
+              </p>
             )}
           </div>
         </div>
