@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Upload, Image } from "lucide-react";
 import { useState, useEffect, type ChangeEvent, type SubmitEvent } from "react";
 import toast from "react-hot-toast";
 
-import { dummyRestaurant } from "../../assets/assets.ts";
+import api from "../../lib/api.ts";
 
 interface OwnerProfileDetailsProps {
   restaurant: any;
@@ -94,10 +94,19 @@ export default function OwnerProfileDetails({
       formData.append("tags", tags);
       formData.append("availableSlots", availableSlots.join(","));
       formData.append("totalSeats", totalSeats);
+
       if (imageFile) {
         formData.append("image", imageFile);
       }
-      setRestaurant(dummyRestaurant[0]);
+
+      const response = await api.put("/owner/restaurant", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      setRestaurant(response.data);
+
       toast.success("Profile details updated successfully!");
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Update failed");

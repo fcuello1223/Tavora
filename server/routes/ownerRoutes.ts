@@ -21,6 +21,6 @@ ownerRouter.get("/restaurant", getOwnerRestaurant);
 ownerRouter.post("/restaurant", upload.single("image"), createOwnerRestaurant);
 ownerRouter.put("/restaurant", upload.single("image"), updateOwnerRestaurant);
 ownerRouter.get("/bookings", getOwnerBookings);
-ownerRouter.get("/:id/status", updateBookingStatus);
+ownerRouter.put("/bookings/:id/status", updateBookingStatus);
 
 export default ownerRouter;

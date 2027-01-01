@@ -1,5 +1,6 @@
 import { Calendar, Users, Clock } from "lucide-react";
 import toast from "react-hot-toast";
+import api from "../../lib/api";
 
 interface OwnerBookingsProps {
   bookings: any[];
@@ -17,11 +18,18 @@ export default function OwnerBookings({
     newStatus: string,
   ) => {
     try {
+      await api.put(`/owner/bookings/${bookingId}/status`, {
+        status: newStatus,
+      });
+
       setBookings((prev) =>
-        prev.map((b) =>
-          b._id === bookingId ? { ...b, status: newStatus } : b,
+        prev.map((booking) =>
+          booking._id === bookingId
+            ? { ...booking, status: newStatus }
+            : booking,
         ),
       );
+      
       toast.success(`Booking status updated to ${newStatus}`);
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Update status failed");
@@ -71,7 +79,12 @@ export default function OwnerBookings({
                   </span>
                   <span className="flex items-center gap-1">
                     <Calendar size={12} />{" "}
-                    {new Date(b.date).toLocaleDateString()}
+                    {new Date(b.date).toLocaleDateString("en-US", {
+                      timeZone: "UTC",
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
                   </span>
                 </div>
                 {b.specialRequests && (

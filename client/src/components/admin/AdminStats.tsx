@@ -82,8 +82,13 @@ export default function AdminStats({ stats }: AdminStatsProps) {
                     </td>
 
                     <td className="p-4 text-black/55">
-                      {new Date(b.date).toLocaleDateString()} at {b.time} PM •{" "}
-                      {b.guests} Guests
+                      {new Date(b.date).toLocaleDateString("en-US", {
+                        timeZone: "UTC",
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}{" "}
+                      at {b.time} PM • {b.guests} Guests
                     </td>
 
                     <td className="p-4 text-right">

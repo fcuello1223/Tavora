@@ -2,7 +2,7 @@ import { Utensils, Upload, Image } from "lucide-react";
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import toast from "react-hot-toast";
 
-import { dummyRestaurant } from "../../assets/assets.ts";
+import api from "../../lib/api.ts";
 
 interface RestaurantWizardProps {
   setRestaurant: (restaurant: any) => void;
@@ -87,11 +87,22 @@ export default function RestaurantWizard({
         formData.append("image", imageFile);
       }
 
-      setRestaurant(dummyRestaurant[0]);
+      const response = await api.post("/owner/restaurant", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      setRestaurant(response.data);
+
       toast.success(
         "Restaurant profile submitted successfully! Awaiting Admin approval.",
       );
     } catch (error: any) {
+      console.error("Restaurant registration error:", error);
+      console.error("Response data:", error?.response?.data);
+      console.error("Response status:", error?.response?.status);
+
       toast.error(
         error?.response?.data?.message || "Failed to register restaurant",
       );

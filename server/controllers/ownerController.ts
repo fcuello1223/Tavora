@@ -5,6 +5,10 @@ import { AuthRequest } from "../middlewares/auth.js";
 import { Restaurant } from "../models/Restaurant.js";
 import { Booking } from "../models/Booking.js";
 
+cloudinary.config({
+  secure: true,
+});
+
 //Helper function to upload buffer to Cloudinary
 const uploadToCloudinary = (
   fileBuffer: Buffer,
@@ -14,6 +18,13 @@ const uploadToCloudinary = (
       { folder: "Tavora" },
       (error, result) => {
         if (error) {
+          console.error("Cloudinary upload failed:", {
+            message: error.message,
+            http_code: error.http_code,
+            name: error.name,
+            error,
+          });
+
           return reject(error);
         }
 
